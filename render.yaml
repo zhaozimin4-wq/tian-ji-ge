@@ -1,0 +1,19 @@
+# Render Blueprint：把本目录推到 GitHub 后在 Render 选 New > Blueprint 即可。
+# ZHIPU_API_KEY 在 Render 控制台填写（sync: false 表示不进仓库）。
+services:
+  - type: web
+    name: tian-ji-ge
+    runtime: node
+    plan: free
+    buildCommand: echo "零依赖，无需构建"
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DAILY_LIMIT
+        value: "10"
+      - key: ZHIPU_API_KEY
+        sync: false

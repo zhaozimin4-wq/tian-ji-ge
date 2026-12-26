@@ -1,0 +1,1 @@
+{"description":"天机阁 — 融合塔罗牌、星座占星、阴阳八卦与五行八字的综合命理占卜（独立部署版）","engines":{"node":">=18"},"name":"tian-ji-ge","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
