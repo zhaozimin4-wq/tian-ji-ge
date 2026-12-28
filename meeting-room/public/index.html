@@ -12,7 +12,7 @@
 .w-董事长{background:linear-gradient(90deg,#ffd98a,#ff9d5c);color:#3a2200}.w-副总{background:linear-gradient(90deg,#ff8fb3,#c084fc);color:#fff}.w-经理{background:linear-gradient(90deg,#67e8f9,#818cf8);color:#06202a}.w-other{background:rgba(255,255,255,.18);color:#ffe9c4}
 .m .txt{white-space:pre-wrap;line-height:1.75;font-size:15px;word-break:break-word;overflow-wrap:anywhere}
 .m .txt a{color:#ffd98a;word-break:break-all}
-#sendBtn{flex:0 0 auto;white-space:nowrap;padding:10px 20px;font-size:14px;line-height:1;border-radius:999px}
+#sendBtn{flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#sendBtn svg{width:17px;height:17px;margin-left:2px}
 #text{min-width:0}
 #upBtn{width:34px;height:34px;flex:0 0 34px;padding:0;border-radius:50%;background:rgba(255,220,170,.08);border:1px solid rgba(255,215,160,.45);color:#ffd98a;font-size:17px;font-weight:300;line-height:1;box-shadow:none;letter-spacing:0}#upBtn:hover{background:rgba(255,220,170,.18)}
 .m img.media,.m video.media{max-width:100%;border-radius:16px;margin-top:10px;display:block}.m .at{font-size:11px;color:rgba(245,234,214,.55);margin-top:9px}
@@ -31,7 +31,7 @@ button{background:linear-gradient(90deg,#ffb36b,#ff7aa2);color:#fff;border:0;bor
 #text{transition:opacity .25s ease}
 button{transition:transform .18s ease,box-shadow .25s ease,background .25s ease}
 button:hover{transform:translateY(-1px)}button:active{transform:translateY(0) scale(.97)}
-#sendBtn{flex:0 0 auto;white-space:nowrap;padding:10px 20px;font-size:14px;line-height:1;border-radius:999px}
+#sendBtn{flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#sendBtn svg{width:17px;height:17px;margin-left:2px}
 #text{min-width:0}
 #upBtn{transition:transform .3s cubic-bezier(.2,.9,.3,1.4),background .25s ease,border-color .25s ease}
 #upBtn:hover{transform:rotate(90deg);border-color:rgba(255,215,160,.8)}
@@ -46,7 +46,7 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(0) sc
 </style></head><body><div id="bg"></div><div id="glow"></div>
 <div id="login"><div class="orb"></div><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
 <div id="modes"><button id="mw" class="on" onclick="setMode('work')">工作</button><button id="mc" onclick="setMode('chat')">闲聊</button></div><div id="msgs" style="display:none"></div>
-<div id="bar" style="display:none"><div class="in"><input id="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()"><input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none" onchange="uploadFile(this)"><button type="button" id="upBtn" onclick="document.getElementById('file').click()" title="发照片/短视频" aria-label="发照片或短视频">+</button><button id="sendBtn" onclick="send()">发送</button></div></div>
+<div id="bar" style="display:none"><div class="in"><input id="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()"><input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none" onchange="uploadFile(this)"><button type="button" id="upBtn" onclick="document.getElementById('file').click()" title="发照片/短视频" aria-label="发照片或短视频">+</button><button id="sendBtn" onclick="send()" title="发送" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></button></div></div>
 <script>
 let mode='work';function setMode(m){mode=m;document.getElementById('mw').className=m==='work'?'on':'';document.getElementById('mc').className=m==='chat'?'on':'';pollAll();} async function pollAll(){const d=await api('/api/messages?since=0');render(d);} let token=localStorage.getItem('mr_token')||'',last=0,me='';
 async function api(p,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};const r=await fetch(p,opt);if(!r.ok)throw new Error(r.status);return r.json();}
