@@ -23,6 +23,21 @@ button{background:linear-gradient(90deg,#ffb36b,#ff7aa2);color:#fff;border:0;bor
 #login h3{font-family:"Songti SC",serif;letter-spacing:.35em;margin:0 0 10px;font-size:24px}
 #login input{width:100%;padding:14px;border:1px solid rgba(255,220,170,.4);border-radius:14px;margin:16px 0;background:rgba(0,0,0,.25);color:#fff}
 #login button{width:100%;padding:14px}
+
+#bar .in{transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease}
+#bar .in:focus-within{border-color:rgba(255,215,160,.75);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 4px rgba(255,200,140,.10)}
+#text{transition:opacity .25s ease}
+button{transition:transform .18s ease,box-shadow .25s ease,background .25s ease}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(0) scale(.97)}
+#upBtn{transition:transform .3s cubic-bezier(.2,.9,.3,1.4),background .25s ease,border-color .25s ease}
+#upBtn:hover{transform:rotate(90deg);border-color:rgba(255,215,160,.8)}
+.m{transition:transform .3s ease,border-color .3s ease}
+.m:hover{border-color:rgba(255,230,190,.8)}
+.m img.media,.m video.media{animation:mediaIn .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes mediaIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+#modes button{transition:background .3s ease,color .3s ease,transform .18s ease}
+#login{animation:rise .7s cubic-bezier(.2,.9,.3,1.15) both}
+@media(prefers-reduced-motion:reduce){#bar .in,button,#upBtn,.m,#modes button{transition:none}.m img.media,.m video.media,#login{animation:none}}
 @media(prefers-reduced-motion:reduce){#glow{animation:none}.m{animation:none}}
 </style></head><body><div id="bg"></div><div id="glow"></div>
 <div id="login"><div class="orb"></div><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
