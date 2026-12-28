@@ -18,13 +18,13 @@
 #text{flex:1;padding:11px 18px;border:0;background:transparent;font-size:15px;outline:none;color:#fff}
 #text::placeholder{color:rgba(255,255,255,.45)}
 button{background:linear-gradient(90deg,#ffb36b,#ff7aa2);color:#fff;border:0;border-radius:999px;padding:0 26px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.1em;box-shadow:0 8px 24px rgba(255,140,110,.4)}
-#login{max-width:420px;margin:18vh auto;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.05));padding:38px 32px;border-radius:26px;border:1px solid rgba(255,220,170,.4);box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(20px);text-align:center}
+#login{position:relative;max-width:440px;margin:16vh 16px 0;margin-left:auto;margin-right:auto;background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 45%,rgba(150,180,255,.14));padding:52px 38px 44px;border-radius:34px;border:1px solid rgba(255,235,200,.65);box-shadow:0 34px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -24px 40px rgba(120,160,255,.16);backdrop-filter:blur(28px) saturate(170%);text-align:center;overflow:hidden} #login:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.4),transparent 38%);pointer-events:none} #login .orb{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8e6,#ffb36b 38%,#ff7aa2 68%,#7c6cff);box-shadow:0 18px 44px rgba(255,140,130,.55),inset 0 -12px 24px rgba(90,40,160,.35)}
 #login h3{font-family:"Songti SC",serif;letter-spacing:.35em;margin:0 0 10px;font-size:24px}
 #login input{width:100%;padding:14px;border:1px solid rgba(255,220,170,.4);border-radius:14px;margin:16px 0;background:rgba(0,0,0,.25);color:#fff}
 #login button{width:100%;padding:14px}
 @media(prefers-reduced-motion:reduce){#glow{animation:none}.m{animation:none}}
 </style></head><body><div id="bg"></div><div id="glow"></div>
-<div id="login"><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
+<div id="login"><div class="orb"></div><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
 <div id="msgs" style="display:none"></div>
 <div id="bar" style="display:none"><div class="in"><input id="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">发送</button></div></div>
 <script>
