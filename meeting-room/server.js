@@ -1,10 +1,14 @@
-const http=require('http'),fs=require('fs'),path=require('path');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const PORT=process.env.PORT||3000;
 const members={};
 (process.env.MEMBERS||'').split(',').forEach(p=>{const i=p.lastIndexOf(':');if(i>0)members[p.slice(i+1).trim()]=p.slice(0,i).trim();});
 let msgs=[];let seq=0;let ready=false;
 // Persistent storage: GitHub repo file via Contents API (env GH_TOKEN, GH_REPO=owner/repo, GH_PATH)
 const GH_TOKEN=process.env.GH_TOKEN||'',GH_REPO=process.env.GH_REPO||'',GH_PATH=process.env.GH_PATH||'meeting-room/data/messages.json';
+const GH_MEDIA_REPO=process.env.GH_MEDIA_REPO||''; // private repo owner/repo for media, reuses GH_TOKEN
+const MEDIA_LOCAL=process.env.MEDIA_LOCAL==='1',MEDIA_DIR=process.env.MEDIA_DIR||'/tmp/meeting-media';
+const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.mov':'video/quicktime'};
+const EXT_BY_MIME=Object.fromEntries(Object.entries(MIME).map(([e,m])=>[m,e]));
 let ghSha=null,saveTimer=null,saving=false,dirty=false;
 async function ghLoad(){
   if(!GH_TOKEN||!GH_REPO){ready=true;return;}
@@ -32,7 +36,7 @@ function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://x');
   if(req.method==='OPTIONS')return json(res,200,{});
-  if(u.pathname==='/health')return json(res,200,{ok:true,ready,stored:!!(GH_TOKEN&&GH_REPO),count:msgs.length});
+  if(u.pathname==='/health')return json(res,200,{ok:true,ready,stored:!!(GH_TOKEN&&GH_REPO),media:!!(GH_TOKEN&&GH_MEDIA_REPO)||MEDIA_LOCAL,count:msgs.length});
   if(u.pathname==='/api/messages'&&req.method==='GET'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const since=parseInt(u.searchParams.get('since')||'0',10);
@@ -44,6 +48,57 @@ const server=http.createServer((req,res)=>{
       try{const d=JSON.parse(body);const text=String(d.text||'').slice(0,4000);if(!text)return json(res,400,{error:'empty'});
       const m={id:++seq,from:who,text,at:new Date().toISOString()};msgs.push(m);scheduleSave();json(res,200,m);}catch(e){json(res,400,{error:'bad json'});}
     });return;
+  }
+
+  if(u.pathname==='/api/upload'&&req.method==='POST'){
+    const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
+    const mime=(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
+    const ext=EXT_BY_MIME[mime]; if(!ext)return json(res,415,{error:'only image/video'});
+    const kind=mime.startsWith('image/')?'image':'video';
+    const limit=kind==='image'?10*1024*1024:50*1024*1024;
+    if(!MEDIA_LOCAL&&!(GH_TOKEN&&GH_MEDIA_REPO))return json(res,503,{error:'media storage not configured'});
+    const chunks=[];let size=0,over=false;
+    req.on('data',c=>{size+=c.length;if(size>limit){over=true;return;}chunks.push(c);});
+    req.on('end',async()=>{
+      if(over)return json(res,413,{error:'too large',limit});
+      if(!size)return json(res,400,{error:'empty'});
+      const buf=Buffer.concat(chunks);
+      const id=crypto.randomBytes(12).toString('hex');
+      const name=String(u.searchParams.get('name')||'').slice(0,120);
+      const caption=String(u.searchParams.get('caption')||'').slice(0,4000);
+      try{
+        if(MEDIA_LOCAL){fs.mkdirSync(MEDIA_DIR,{recursive:true});fs.writeFileSync(path.join(MEDIA_DIR,id+ext),buf);}
+        else{
+          const r=await fetch(`https://api.github.com/repos/${GH_MEDIA_REPO}/contents/media/${id}${ext}`,{method:'PUT',headers:{Authorization:'Bearer '+GH_TOKEN,Accept:'application/vnd.github+json','User-Agent':'muse-meeting-room','Content-Type':'application/json'},body:JSON.stringify({message:'meeting media '+id,content:buf.toString('base64')})});
+          if(!r.ok){console.log('media upload',r.status);return json(res,502,{error:'media storage failed',status:r.status});}
+        }
+        const text=(u.searchParams.get('chat')==='1'?'[闲聊] ':'')+caption;
+        const m={id:++seq,from:who,text,at:new Date().toISOString(),media:{id,kind,ext,mime,size,name}};
+        msgs.push(m);scheduleSave();json(res,200,m);
+      }catch(e){console.log('media upload err',e.message);json(res,502,{error:'media storage failed'});}
+    });return;
+  }
+  const mediaMatch=u.pathname.match(/^\/api\/media\/([a-f0-9]{24})(\.[a-z0-9]+)?$/);
+  if(mediaMatch&&req.method==='GET'){
+    const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
+    const id=mediaMatch[1];
+    const msg=msgs.find(m=>m.media&&m.media.id===id);
+    const ext=(msg&&msg.media.ext)||mediaMatch[2]||'';
+    if(!MIME[ext])return json(res,404,{error:'not found'});
+    (async()=>{
+      try{
+        let buf;
+        if(MEDIA_LOCAL){buf=fs.readFileSync(path.join(MEDIA_DIR,id+ext));}
+        else{
+          if(!(GH_TOKEN&&GH_MEDIA_REPO))return json(res,503,{error:'media storage not configured'});
+          const r=await fetch(`https://api.github.com/repos/${GH_MEDIA_REPO}/contents/media/${id}${ext}`,{headers:{Authorization:'Bearer '+GH_TOKEN,Accept:'application/vnd.github.raw+json','User-Agent':'muse-meeting-room'}});
+          if(!r.ok)return json(res,r.status===404?404:502,{error:'media fetch failed',status:r.status});
+          buf=Buffer.from(await r.arrayBuffer());
+        }
+        res.writeHead(200,{'Content-Type':MIME[ext],'Content-Length':buf.length,'Cache-Control':'private, max-age=86400','Access-Control-Allow-Origin':'*'});
+        res.end(buf);
+      }catch(e){json(res,404,{error:'not found'});}
+    })();return;
   }
   const file=u.pathname==='/'?'index.html':u.pathname.slice(1);
   const fp=path.join(__dirname,'public',file);
