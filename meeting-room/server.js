@@ -12,7 +12,7 @@ function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://x');
   if(req.method==='OPTIONS')return json(res,200,{});
-  if(u.pathname==='/health')return json(res,200,{ok:true,members:Object.values(members),count:msgs.length});
+  if(u.pathname==='/health')return json(res,200,{ok:true});
   if(u.pathname==='/api/messages'&&req.method==='GET'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const since=parseInt(u.searchParams.get('since')||'0',10);
