@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>会议室</title><style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f5ead6;min-height:100vh;overflow-x:hidden;background:#0d1020}
-#bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(1000px 700px at 10% -10%,rgba(255,190,120,.5),transparent 55%),radial-gradient(900px 700px at 95% 10%,rgba(110,160,255,.45),transparent 55%),radial-gradient(800px 600px at 50% 110%,rgba(255,110,170,.35),transparent 55%),radial-gradient(500px 400px at 70% 60%,rgba(120,255,220,.18),transparent 60%),linear-gradient(155deg,#182040,#0b0e1e 50%,#221430)}
+#bg{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#0a1430 0%,#10204a 34%,#3a1e4d 68%,#120e26 100%)} #bg:before{content:'';position:absolute;inset:-30% -10%;background:radial-gradient(60% 38% at 22% 22%,rgba(255,170,90,.55),transparent 65%),radial-gradient(55% 36% at 82% 18%,rgba(90,200,255,.5),transparent 65%),radial-gradient(70% 42% at 55% 88%,rgba(255,110,180,.42),transparent 65%);filter:blur(38px);animation:drift 18s ease-in-out infinite alternate} @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
 #glow{position:fixed;inset:-20%;z-index:-1;background:conic-gradient(from 0deg at 50% 50%,transparent,rgba(255,205,130,.12),transparent,rgba(120,170,255,.12),transparent);animation:spin 40s linear infinite;filter:blur(30px)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #msgs{max-width:780px;margin:0 auto;padding:28px 16px 130px;display:flex;flex-direction:column;gap:18px}
