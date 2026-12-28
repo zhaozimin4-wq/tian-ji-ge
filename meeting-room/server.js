@@ -9,6 +9,36 @@ const GH_MEDIA_REPO=process.env.GH_MEDIA_REPO||''; // private repo owner/repo fo
 const MEDIA_LOCAL=process.env.MEDIA_LOCAL==='1',MEDIA_DIR=process.env.MEDIA_DIR||'/tmp/meeting-media';
 const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.mov':'video/quicktime'};
 const EXT_BY_MIME=Object.fromEntries(Object.entries(MIME).map(([e,m])=>[m,e]));
+// Retention: messages keep latest 1000 (persisted). Media total cap (MB, env MEDIA_MAX_MB, default 800);
+// cleanup only after upload, oldest first, never <7 days, prefer >30 days, skip captions marked 成片/重要.
+const MEDIA_MAX_BYTES=(parseInt(process.env.MEDIA_MAX_MB||'800',10)||800)*1024*1024;
+async function deleteMediaFile(media){
+  if(MEDIA_LOCAL){try{fs.unlinkSync(path.join(MEDIA_DIR,media.id+media.ext));}catch(e){}return true;}
+  const url=`https://api.github.com/repos/${GH_MEDIA_REPO}/contents/media/${media.id}${media.ext}`;
+  const h={Authorization:'Bearer '+GH_TOKEN,Accept:'application/vnd.github+json','User-Agent':'muse-meeting-room'};
+  const g=await fetch(url,{headers:h}); if(g.status===404)return true; if(!g.ok)return false;
+  const d=await g.json();
+  const r=await fetch(url,{method:'DELETE',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({message:'cleanup media '+media.id,sha:d.sha})});
+  return r.ok;
+}
+async function cleanupMedia(){
+  try{
+    let total=msgs.reduce((a,m)=>a+((m.media&&!m.media.deleted)?m.media.size||0:0),0);
+    if(total<=MEDIA_MAX_BYTES)return;
+    const now=Date.now();
+    const cands=msgs.filter(m=>m.media&&!m.media.deleted&&!/成片|重要/.test(m.text||''))
+      .sort((a,b)=>new Date(a.at)-new Date(b.at));
+    for(const minDays of [30,7]){
+      for(const m of cands){
+        if(total<=MEDIA_MAX_BYTES)break;
+        if(m.media.deleted)continue;
+        if(now-new Date(m.at).getTime()<minDays*864e5)continue;
+        if(await deleteMediaFile(m.media)){total-=m.media.size||0;m.media.deleted=true;console.log('cleaned media',m.media.id);}
+      }
+    }
+    scheduleSave();
+  }catch(e){console.log('cleanup err',e.message);}
+}
 let ghSha=null,saveTimer=null,saving=false,dirty=false;
 async function ghLoad(){
   if(!GH_TOKEN||!GH_REPO){ready=true;return;}
@@ -46,7 +76,7 @@ const server=http.createServer((req,res)=>{
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     let body='';req.on('data',c=>body+=c);req.on('end',()=>{
       try{const d=JSON.parse(body);const text=String(d.text||'').slice(0,4000);if(!text)return json(res,400,{error:'empty'});
-      const m={id:++seq,from:who,text,at:new Date().toISOString()};msgs.push(m);scheduleSave();json(res,200,m);}catch(e){json(res,400,{error:'bad json'});}
+      const m={id:++seq,from:who,text,at:new Date().toISOString()};msgs.push(m);scheduleSave();json(res,200,m);cleanupMedia();}catch(e){json(res,400,{error:'bad json'});}
     });return;
   }
 
@@ -74,7 +104,7 @@ const server=http.createServer((req,res)=>{
         }
         const text=(u.searchParams.get('chat')==='1'?'[闲聊] ':'')+caption;
         const m={id:++seq,from:who,text,at:new Date().toISOString(),media:{id,kind,ext,mime,size,name}};
-        msgs.push(m);scheduleSave();json(res,200,m);
+        msgs.push(m);scheduleSave();json(res,200,m);cleanupMedia();
       }catch(e){console.log('media upload err',e.message);json(res,502,{error:'media storage failed'});}
     });return;
   }
