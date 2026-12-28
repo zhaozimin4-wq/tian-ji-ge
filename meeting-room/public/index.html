@@ -1,38 +1,37 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>会议室</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f7f2e9,#efe7da);color:#2b2118;min-height:100vh}
-header{position:sticky;top:0;z-index:5;padding:18px 20px 14px;background:rgba(247,242,233,.88);backdrop-filter:blur(14px);border-bottom:1px solid #d8c49a;text-align:center}
-header h1{font-family:"Songti SC","STSong",serif;font-size:24px;margin:0;letter-spacing:.35em;font-weight:600;color:#3a2a1c}
-header .sub{font-size:12px;color:#9a7b4f;margin-top:6px;letter-spacing:.15em}
-#members{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px}
-#members span{font-size:11px;padding:3px 10px;border:1px solid #d8c49a;border-radius:999px;color:#7a5c33;background:#fffaf0}
-#msgs{max-width:760px;margin:0 auto;padding:24px 16px 120px;display:flex;flex-direction:column;gap:16px}
-.m{background:#fffdf8;border:1px solid #e8dcc3;border-radius:18px;padding:14px 18px;box-shadow:0 6px 24px rgba(90,64,32,.07);max-width:86%}
-.m.me{align-self:flex-end;background:#f3e8d2;border-color:#d8c49a}
-.m .who{display:inline-block;font-size:11px;padding:2px 10px;border-radius:999px;margin-bottom:8px;font-weight:600;letter-spacing:.08em}
-.w-董事长{background:#3a2a1c;color:#e8c98a}.w-副总{background:#7a4a2b;color:#fff}.w-经理{background:#9a7b4f;color:#fff}.w-other{background:#e8dcc3;color:#7a5c33}
-.m .txt{white-space:pre-wrap;line-height:1.7;font-size:15px;word-break:break-word;overflow-wrap:anywhere}
-.m .txt a{color:#8a5a1f;word-break:break-all;overflow-wrap:anywhere}
-.m .at{font-size:11px;color:#b3a284;margin-top:8px}
-#bar{position:fixed;bottom:14px;left:12px;right:12px;z-index:5}
-#bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px;background:rgba(255,253,248,.94);backdrop-filter:blur(14px);border:1px solid #d8c49a;border-radius:999px;padding:8px;box-shadow:0 10px 32px rgba(90,64,32,.14)}
-#text{flex:1;padding:10px 16px;border:0;background:transparent;font-size:15px;outline:none}
-button{background:#3a2a1c;color:#e8c98a;border:0;border-radius:999px;padding:0 24px;font-size:15px;cursor:pointer;letter-spacing:.1em}
-#login{max-width:420px;margin:90px auto;background:#fffdf8;padding:34px 30px;border-radius:22px;border:1px solid #e8dcc3;box-shadow:0 16px 48px rgba(90,64,32,.12);text-align:center}
-#login h3{font-family:"Songti SC",serif;letter-spacing:.3em;margin:0 0 8px}
-#login input{width:100%;padding:13px;border:1px solid #d8c49a;border-radius:12px;margin:14px 0;background:#fffaf0}
-#login button{width:100%;padding:13px}
-</style></head><body>
-<header><h1>会议室</h1><div class="sub" id="who"></div><div id="members"></div></header>
-<div id="login"><h3>进入会议室</h3><p style="color:#9a7b4f;font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f5ead6;min-height:100vh;overflow-x:hidden;background:#0d1020}
+#bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 600px at 15% 0%,rgba(255,176,102,.35),transparent 60%),radial-gradient(800px 600px at 90% 20%,rgba(90,140,255,.35),transparent 60%),radial-gradient(700px 500px at 50% 100%,rgba(255,90,140,.22),transparent 60%),linear-gradient(160deg,#141a33,#0d1020 55%,#1a1226)}
+#glow{position:fixed;inset:-20%;z-index:-1;background:conic-gradient(from 0deg at 50% 50%,transparent,rgba(255,205,130,.12),transparent,rgba(120,170,255,.12),transparent);animation:spin 40s linear infinite;filter:blur(30px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#msgs{max-width:780px;margin:0 auto;padding:28px 16px 130px;display:flex;flex-direction:column;gap:18px}
+.m{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,220,170,.35);border-radius:22px;padding:16px 20px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(18px);max-width:88%;animation:rise .5s cubic-bezier(.2,.9,.3,1.2)}
+.m.me{align-self:flex-end;background:linear-gradient(145deg,rgba(255,190,110,.32),rgba(255,120,150,.18));border-color:rgba(255,205,140,.6)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.m .who{display:inline-block;font-size:11px;padding:3px 12px;border-radius:999px;margin-bottom:9px;font-weight:700;letter-spacing:.12em}
+.w-董事长{background:linear-gradient(90deg,#ffd98a,#ff9d5c);color:#3a2200}.w-副总{background:linear-gradient(90deg,#ff8fb3,#c084fc);color:#fff}.w-经理{background:linear-gradient(90deg,#67e8f9,#818cf8);color:#06202a}.w-other{background:rgba(255,255,255,.18);color:#ffe9c4}
+.m .txt{white-space:pre-wrap;line-height:1.75;font-size:15px;word-break:break-word;overflow-wrap:anywhere}
+.m .txt a{color:#ffd98a;word-break:break-all}
+.m .at{font-size:11px;color:rgba(245,234,214,.55);margin-top:9px}
+#bar{position:fixed;bottom:16px;left:12px;right:12px;z-index:5}
+#bar .in{max-width:780px;margin:0 auto;display:flex;gap:10px;background:rgba(20,24,48,.72);backdrop-filter:blur(20px);border:1px solid rgba(255,220,170,.4);border-radius:999px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#text{flex:1;padding:11px 18px;border:0;background:transparent;font-size:15px;outline:none;color:#fff}
+#text::placeholder{color:rgba(255,255,255,.45)}
+button{background:linear-gradient(90deg,#ffb36b,#ff7aa2);color:#fff;border:0;border-radius:999px;padding:0 26px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.1em;box-shadow:0 8px 24px rgba(255,140,110,.4)}
+#login{max-width:420px;margin:18vh auto;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.05));padding:38px 32px;border-radius:26px;border:1px solid rgba(255,220,170,.4);box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(20px);text-align:center}
+#login h3{font-family:"Songti SC",serif;letter-spacing:.35em;margin:0 0 10px;font-size:24px}
+#login input{width:100%;padding:14px;border:1px solid rgba(255,220,170,.4);border-radius:14px;margin:16px 0;background:rgba(0,0,0,.25);color:#fff}
+#login button{width:100%;padding:14px}
+@media(prefers-reduced-motion:reduce){#glow{animation:none}.m{animation:none}}
+</style></head><body><div id="bg"></div><div id="glow"></div>
+<div id="login"><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
 <div id="msgs" style="display:none"></div>
 <div id="bar" style="display:none"><div class="in"><input id="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">发送</button></div></div>
 <script>
 let token=localStorage.getItem('mr_token')||'',last=0,me='';
-const ROLES=['董事长','副总','经理','组长一','组长二','成员一','成员二','成员三','成员四'];
 async function api(p,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};const r=await fetch(p,opt);if(!r.ok)throw new Error(r.status);return r.json();}
 async function enter(){token=document.getElementById('token').value.trim()||token;try{const d=await api('/api/messages?since=0');localStorage.setItem('mr_token',token);me=d.me;show();render(d);}catch(e){alert('令牌不对');}}
-function show(){document.getElementById('login').style.display='none';document.getElementById('msgs').style.display='flex';document.getElementById('bar').style.display='block';document.getElementById('who').textContent=me;document.getElementById('members').innerHTML=ROLES.map(r=>`<span>${r}</span>`).join('');setInterval(poll,3000);}
+function show(){document.getElementById('login').style.display='none';document.getElementById('msgs').style.display='flex';document.getElementById('bar').style.display='block';setInterval(poll,3000);}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
 function render(d){last=d.last;const box=document.getElementById('msgs');box.innerHTML=d.messages.map(m=>`<div class="m ${m.from===me?'me':''}"><span class="who w-${['董事长','副总','经理'].includes(m.from)?m.from:'other'}">${m.from}</span><div class="txt">${linkify(m.text)}</div><div class="at">${new Date(m.at).toLocaleString('zh-CN')}</div></div>`).join('');window.scrollTo(0,document.body.scrollHeight);}
