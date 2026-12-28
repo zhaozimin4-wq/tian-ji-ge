@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: muse-meeting-room
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MEMBERS
+        sync: false
