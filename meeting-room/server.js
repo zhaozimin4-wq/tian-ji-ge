@@ -7,7 +7,7 @@ let msgs=[];let seq=0;let ready=false;
 const GH_TOKEN=process.env.GH_TOKEN||'',GH_REPO=process.env.GH_REPO||'',GH_PATH=process.env.GH_PATH||'meeting-room/data/messages.json';
 const GH_MEDIA_REPO=process.env.GH_MEDIA_REPO||''; // private repo owner/repo for media, reuses GH_TOKEN
 const MEDIA_LOCAL=process.env.MEDIA_LOCAL==='1',MEDIA_DIR=process.env.MEDIA_DIR||'/tmp/meeting-media';
-const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.mov':'video/quicktime'};
+const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.mov':'video/quicktime','.mp3':'audio/mpeg','.wav':'audio/wav','.m4a':'audio/mp4','.ogg':'audio/ogg'};
 const EXT_BY_MIME=Object.fromEntries(Object.entries(MIME).map(([e,m])=>[m,e]));
 // Retention: messages keep latest 1000 (persisted). Media total cap (MB, env MEDIA_MAX_MB, default 800);
 // cleanup only after upload, oldest first, never <7 days, prefer >30 days, skip captions marked 成片/重要.
@@ -62,7 +62,7 @@ async function ghSave(){
 }
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(ghSave,1500);}
 function auth(req){const t=(req.headers.authorization||'').replace('Bearer ','')||new URL(req.url,'http://x').searchParams.get('token')||'';return members[t]||null;}
-function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization,Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(JSON.stringify(obj));}
+function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization,Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Cache-Control':'no-store'});res.end(JSON.stringify(obj));}
 async function storeMedia(buf,ext){
   const id=crypto.randomBytes(12).toString('hex');
   if(MEDIA_LOCAL){fs.mkdirSync(MEDIA_DIR,{recursive:true});fs.writeFileSync(path.join(MEDIA_DIR,id+ext),buf);return {id};}
@@ -77,7 +77,10 @@ function mediaKindOk(buf,mime){
   if(mime==='image/gif')return b.subarray(0,3).toString()==='GIF';
   if(mime==='image/webp')return b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP';
   if(mime==='video/webm')return b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3;
-  if(mime==='video/mp4'||mime==='video/quicktime')return b.subarray(4,8).toString()==='ftyp';
+  if(mime==='video/mp4'||mime==='video/quicktime'||mime==='audio/mp4')return b.subarray(4,8).toString()==='ftyp';
+  if(mime==='audio/mpeg')return b.subarray(0,3).toString()==='ID3'||(b[0]===0xff&&(b[1]&0xe0)===0xe0);
+  if(mime==='audio/wav')return b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WAVE';
+  if(mime==='audio/ogg')return b.subarray(0,4).toString()==='OggS';
   return false;
 }
 const server=http.createServer((req,res)=>{
@@ -87,7 +90,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/messages'&&req.method==='GET'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const since=parseInt(u.searchParams.get('since')||'0',10);
-    return json(res,200,{me:who,messages:msgs.filter(m=>m.id>since),last:seq});
+    return json(res,200,{me:who,messages:(since?msgs.filter(m=>m.id>since):msgs.slice(-100)),last:seq});
   }
   if(u.pathname==='/api/messages'&&req.method==='POST'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
@@ -107,7 +110,7 @@ const server=http.createServer((req,res)=>{
       const nameExt=path.extname(name).toLowerCase();
       if(!mime&&MIME[nameExt])mime=MIME[nameExt];
       const ext=EXT_BY_MIME[mime];
-      if(!ext)return json(res,415,{error:'only image/video',allowed:Object.values(MIME)});
+      if(!ext)return json(res,415,{error:'only image/video/audio',allowed:Object.values(MIME)});
       if(nameExt&&MIME[nameExt]&&MIME[nameExt]!==mime)return json(res,415,{error:'media_mime does not match media_name'});
       if(!MEDIA_LOCAL&&!(GH_TOKEN&&GH_MEDIA_REPO))return json(res,503,{error:'media storage not configured'});
       let b64=String(d.media_base64).trim();
@@ -116,8 +119,8 @@ const server=http.createServer((req,res)=>{
       b64=b64.replace(/\s/g,'');
       if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)||b64.length%4===1)return json(res,400,{error:'bad base64'});
       const buf=Buffer.from(b64,'base64');
-      const kind=mime.startsWith('image/')?'image':'video';
-      const limit=kind==='image'?10*1024*1024:50*1024*1024;
+      const kind=mime.startsWith('image/')?'image':mime.startsWith('audio/')?'audio':'video';
+      const limit=kind==='video'?50*1024*1024:20*1024*1024;
       if(!buf.length)return json(res,400,{error:'empty media'});
       if(buf.length>limit)return json(res,413,{error:'too large',limit});
       if(!mediaKindOk(buf,mime))return json(res,415,{error:'media content does not match media_mime'});
@@ -133,9 +136,9 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/upload'&&req.method==='POST'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const mime=(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
-    const ext=EXT_BY_MIME[mime]; if(!ext)return json(res,415,{error:'only image/video'});
-    const kind=mime.startsWith('image/')?'image':'video';
-    const limit=kind==='image'?10*1024*1024:50*1024*1024;
+    const ext=EXT_BY_MIME[mime]; if(!ext)return json(res,415,{error:'only image/video/audio'});
+    const kind=mime.startsWith('image/')?'image':mime.startsWith('audio/')?'audio':'video';
+    const limit=kind==='video'?50*1024*1024:20*1024*1024;
     if(!MEDIA_LOCAL&&!(GH_TOKEN&&GH_MEDIA_REPO))return json(res,503,{error:'media storage not configured'});
     const chunks=[];let size=0,over=false;
     req.on('data',c=>{size+=c.length;if(size>limit){over=true;return;}chunks.push(c);});
