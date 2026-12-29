@@ -62,7 +62,7 @@ async function ghSave(){
 }
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(ghSave,1500);}
 function auth(req){const t=(req.headers.authorization||'').replace('Bearer ','')||new URL(req.url,'http://x').searchParams.get('token')||'';return members[t]||null;}
-function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization,Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Cache-Control':'no-store'});res.end(JSON.stringify(obj));}
+function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization,Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(JSON.stringify(obj));}
 async function storeMedia(buf,ext){
   const id=crypto.randomBytes(12).toString('hex');
   if(MEDIA_LOCAL){fs.mkdirSync(MEDIA_DIR,{recursive:true});fs.writeFileSync(path.join(MEDIA_DIR,id+ext),buf);return {id};}
@@ -87,7 +87,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/messages'&&req.method==='GET'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const since=parseInt(u.searchParams.get('since')||'0',10);
-    return json(res,200,{me:who,messages:(since?msgs.filter(m=>m.id>since):msgs.slice(-100)),last:seq});
+    return json(res,200,{me:who,messages:msgs.filter(m=>m.id>since),last:seq});
   }
   if(u.pathname==='/api/messages'&&req.method==='POST'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
