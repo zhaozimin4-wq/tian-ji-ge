@@ -51,8 +51,70 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(0) sc
 .newDivider{display:flex;align-items:center;gap:12px;color:#ffd98a;font-size:11px;letter-spacing:.25em;margin:4px 0}
 .newDivider:before,.newDivider:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,160,.65),transparent)}
 @media(prefers-reduced-motion:reduce){#toBottom{transition:none}}
-</style></head><body><div id="bg"></div><div id="glow"></div>
-<div id="login"><div class="orb"></div><h3>会议室</h3><p style="color:rgba(245,234,214,.7);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
+
+/* ===== 液态渲染改版 2026-12-30：明亮珍珠流体 + 液态玻璃 + 分层名牌 ===== */
+body{background:#f3ead9;color:#33291a}
+#bg{display:none}
+#fluid{position:fixed;inset:0;width:100%;height:100%;z-index:-3;display:block}
+#veil{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+ radial-gradient(120% 90% at 50% 0%,rgba(255,252,244,.25),transparent 55%),
+ linear-gradient(180deg,rgba(255,250,238,.18),rgba(255,244,224,.30) 60%,rgba(250,238,218,.42))}
+#glow{z-index:-1;opacity:.5;mix-blend-mode:soft-light}
+/* 液态玻璃面板 */
+.m,#login,#bar .in,#modes,#toBottom{
+ background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 42%,rgba(255,240,214,.34) 72%,rgba(214,230,248,.30));
+ border:1px solid rgba(255,255,255,.75);
+ box-shadow:0 24px 60px rgba(120,88,40,.20),0 4px 18px rgba(120,88,40,.10),
+  inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 28px rgba(255,205,150,.18),inset 1px 0 0 rgba(255,255,255,.5);
+ backdrop-filter:blur(22px) saturate(165%) brightness(1.06);
+ -webkit-backdrop-filter:blur(22px) saturate(165%) brightness(1.06)}
+.m{border-radius:28px;color:#33291a}
+.m:before{background:linear-gradient(115deg,rgba(255,255,255,.65),rgba(255,255,255,.08) 34%,transparent 55%)}
+.m:after{content:'';position:absolute;left:8%;right:8%;bottom:5px;height:14px;border-radius:50%;
+ background:radial-gradient(50% 100% at 50% 100%,rgba(255,190,110,.28),transparent 70%);pointer-events:none;filter:blur(2px)}
+.m.me{background:linear-gradient(150deg,rgba(255,236,205,.78),rgba(255,214,170,.48) 50%,rgba(255,196,190,.40));
+ border-color:rgba(255,214,150,.9)}
+.m .txt{color:#33291a}
+.m .txt a{color:#9a5b12}
+.m .at{color:rgba(90,70,45,.55)}
+.m.unread{border-color:rgba(232,170,60,.95);box-shadow:0 24px 60px rgba(120,88,40,.22),0 0 0 2px rgba(240,190,90,.45),inset 0 1px 0 rgba(255,255,255,.95)}
+.newDivider{color:#9a5b12}
+.newDivider:before,.newDivider:after{background:linear-gradient(90deg,transparent,rgba(190,135,55,.65),transparent)}
+#login{color:#33291a}
+#login:before{background:linear-gradient(115deg,rgba(255,255,255,.7),transparent 40%)}
+#login .orb{animation:orbFloat 5s ease-in-out infinite}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+#login input{background:rgba(255,255,255,.55);border-color:rgba(190,150,90,.45);color:#33291a}
+#login input::placeholder{color:rgba(90,70,45,.5)}
+#modes button{color:#6b5322}
+#modes button.on{background:linear-gradient(90deg,#e8a94e,#e97a8b);color:#fff;box-shadow:0 6px 18px rgba(220,140,80,.4)}
+#bar .in:focus-within{border-color:rgba(232,180,90,.95);box-shadow:0 18px 50px rgba(120,88,40,.25),0 0 0 4px rgba(240,200,120,.22),inset 0 1px 0 rgba(255,255,255,.95)}
+#text{color:#33291a}
+#text::placeholder{color:rgba(90,70,45,.5)}
+#upBtn{background:rgba(255,255,255,.5);border-color:rgba(190,150,90,.5);color:#9a5b12}
+#upBtn:hover{background:rgba(255,240,214,.85)}
+#toBottom{color:#9a5b12}
+#toBottom:hover{border-color:rgba(232,180,90,.95)}
+/* 名牌分层：董事长动态金 > 副总经理香槟金 > 组长(部门色亮) > 组员(部门色淡) */
+.m .who{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(120,88,40,.18)}
+.w-董事长{background:linear-gradient(100deg,#8a5a10,#e8b84e 28%,#fff3c4 50%,#e8a94e 72%,#8a5a10);
+ background-size:220% 100%;color:#3a2400;font-size:12px;padding:5px 16px;letter-spacing:.22em;
+ animation:chairFlow 3.2s linear infinite;box-shadow:0 0 0 1px rgba(255,220,140,.9),0 6px 20px rgba(220,160,50,.55),inset 0 1px 0 rgba(255,255,255,.9)}
+.w-董事长:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);
+ transform:translateX(-120%);animation:chairSweep 2.6s ease-in-out infinite}
+@keyframes chairFlow{to{background-position:220% 0}}
+@keyframes chairSweep{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+.w-副总,.w-经理{background:linear-gradient(100deg,#d9b878,#f6e3b8 45%,#e8c98a);color:#5a3d10}
+.w-视觉组长{background:linear-gradient(100deg,#c96f4a,#eda27c 50%,#d97f57);color:#fff}
+.w-设计组长{background:linear-gradient(100deg,#4a7fa5,#8fc3e8 50%,#5b93bc);color:#fff}
+.w-视觉组员{background:linear-gradient(100deg,rgba(237,180,150,.85),rgba(250,214,192,.9));color:#7a3d1e}
+.w-设计组员{background:linear-gradient(100deg,rgba(165,205,235,.85),rgba(205,232,250,.9));color:#24506e}
+.w-other{background:rgba(255,255,255,.6);color:#6b5322}
+@media(prefers-reduced-motion:reduce){
+ .w-董事长,.w-董事长:after,#login .orb{animation:none}}
+
+</style></head><body><div id="bg"></div><canvas id="fluid"></canvas><div id="veil"></div><div id="glow"></div>
+<div id="login"><div class="orb"></div><h3>会议室</h3><p style="color:rgba(90,70,45,.75);font-size:14px">输入你的身份令牌</p><input id="token" placeholder="令牌"><button onclick="enter()">进入</button></div>
 <div id="modes"><button id="mw" class="on" onclick="setMode('work')">工作</button><button id="mc" onclick="setMode('chat')">闲聊</button></div><div id="msgs" style="display:none"></div>
 <div id="bar" style="display:none"><div class="in"><input id="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()"><input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/mp4,audio/ogg,.mp3,.wav,.m4a,.ogg" style="display:none" onchange="uploadFile(this)"><button type="button" id="upBtn" onclick="document.getElementById('file').click()" title="发照片/短视频" aria-label="发照片或短视频">+</button><button id="sendBtn" onclick="send()" title="发送" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></button></div></div>
 <button id="toBottom" onclick="goBottom()" title="回到底端" aria-label="回到底端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14"/><path d="m6 12 6 6 6-6"/></svg><span id="unreadBadge"></span></button>
@@ -63,9 +125,85 @@ async function enter(){token=document.getElementById('token').value.trim()||toke
 function show(){document.getElementById('login').style.display='none';document.getElementById('msgs').style.display='flex';document.getElementById('bar').style.display='block';document.getElementById('modes').style.display='flex';setInterval(poll,3000);}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
-function render(d){const wasBottom=nearBottom(),readId=savedRead(),filtered=d.messages.filter(m=>mode==='chat'?m.text.startsWith('[闲聊] '):!m.text.startsWith('[闲聊] '));const firstUnread=filtered.find(m=>m.id>readId&&m.from!==me);const box=document.getElementById('msgs');box.innerHTML=filtered.map(m=>`${firstLoad&&firstUnread&&m.id===firstUnread.id?'<div class="newDivider">新消息</div>':''}<div class="m ${m.from===me?'me':''} ${firstLoad&&m.id>readId&&m.from!==me?'unread':''}" data-id="${m.id}"><span class="who w-${['董事长','副总','经理'].includes(m.from)?m.from:'other'}">${({董事长:'董事长',副总:'副总 · 叶婉柔',经理:'经理 · 安可',组长一:'沈组长 · 沈清婉',组长二:'林组长 · 林晚宁',成员一:'视觉组 · 苏曼'})[m.from]||m.from}</span><div class="txt">${linkify(m.text.replace('[闲聊] ',''))}</div>${m.media&&m.media.deleted?'<div class="txt" style="opacity:.55">（媒体已清理）</div>':m.media?(m.media.kind==='image'?`<img class="media" loading="lazy" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}">`:m.media.kind==='audio'?`<audio class="media" controls preload="metadata" style="width:100%;margin-top:10px" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}"></audio>`:`<video class="media" controls preload="metadata" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}"></video>`):''}<div class="at">${new Date(m.at).toLocaleString('zh-CN')}</div></div>`).join('');const newCount=filtered.filter(m=>m.id>prevLast&&m.from!==me).length;prevLast=d.last;last=d.last;if(firstLoad){firstLoad=false;unreadCount=filtered.filter(m=>m.id>readId&&m.from!==me).length;requestAnimationFrame(()=>{const go=()=>window.scrollTo(0,document.documentElement.scrollHeight);go();setTimeout(go,400);setTimeout(go,1200);window.addEventListener('load',go,{once:true});unreadCount=0;saveRead(last);updateBadge();});}else if(wasBottom){requestAnimationFrame(()=>{window.scrollTo(0,document.documentElement.scrollHeight);unreadCount=0;saveRead(last);updateBadge();});}else{unreadCount+=newCount;updateBadge();}}
+function render(d){const wasBottom=nearBottom(),readId=savedRead(),filtered=d.messages.filter(m=>mode==='chat'?m.text.startsWith('[闲聊] '):!m.text.startsWith('[闲聊] '));const firstUnread=filtered.find(m=>m.id>readId&&m.from!==me);const box=document.getElementById('msgs');box.innerHTML=filtered.map(m=>`${firstLoad&&firstUnread&&m.id===firstUnread.id?'<div class="newDivider">新消息</div>':''}<div class="m ${m.from===me?'me':''} ${firstLoad&&m.id>readId&&m.from!==me?'unread':''}" data-id="${m.id}"><span class="who w-${whoClass(m.from)}">${({董事长:'董事长',副总:'副总 · 叶婉柔',经理:'经理 · 安可',组长一:'沈组长 · 沈清婉',组长二:'林组长 · 林晚宁',成员一:'视觉组 · 苏曼',成员二:'设计组 · 姜晚'})[m.from]||m.from}</span><div class="txt">${linkify(m.text.replace('[闲聊] ',''))}</div>${m.media&&m.media.deleted?'<div class="txt" style="opacity:.55">（媒体已清理）</div>':m.media?(m.media.kind==='image'?`<img class="media" loading="lazy" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}">`:m.media.kind==='audio'?`<audio class="media" controls preload="metadata" style="width:100%;margin-top:10px" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}"></audio>`:`<video class="media" controls preload="metadata" src="/api/media/${m.media.id}${m.media.ext}?token=${encodeURIComponent(token)}"></video>`):''}<div class="at">${new Date(m.at).toLocaleString('zh-CN')}</div></div>`).join('');const newCount=filtered.filter(m=>m.id>prevLast&&m.from!==me).length;prevLast=d.last;last=d.last;if(firstLoad){firstLoad=false;unreadCount=filtered.filter(m=>m.id>readId&&m.from!==me).length;requestAnimationFrame(()=>{const go=()=>window.scrollTo(0,document.documentElement.scrollHeight);go();setTimeout(go,400);setTimeout(go,1200);window.addEventListener('load',go,{once:true});unreadCount=0;saveRead(last);updateBadge();});}else if(wasBottom){requestAnimationFrame(()=>{window.scrollTo(0,document.documentElement.scrollHeight);unreadCount=0;saveRead(last);updateBadge();});}else{unreadCount+=newCount;updateBadge();}}
 async function poll(){try{const d=await api('/api/messages?since='+last);if(d.messages.length){const all=await api('/api/messages?since=0');render(all);}}catch(e){}}
 async function send(){const t=document.getElementById('text').value.trim();if(!t)return;document.getElementById('text').value='';await api('/api/messages',{method:'POST',body:JSON.stringify({text:(mode==='chat'?'[闲聊] ':'')+t})});poll();}
 async function uploadFile(inp){const f=inp.files[0];inp.value='';if(!f)return;const cap=document.getElementById('text').value.trim();document.getElementById('text').value='';try{const r=await fetch('/api/upload?caption='+encodeURIComponent(cap)+'&name='+encodeURIComponent(f.name)+(mode==='chat'?'&chat=1':''),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':f.type},body:f});if(!r.ok){const d=await r.json().catch(()=>({}));alert('上传失败：'+(d.error||r.status));return;}poll();}catch(e){alert('上传失败');}}
 if(token)enter();
+
+/* ===== 名牌分级 + WebGL 液态流体背景（自写 shader，借流体思路） ===== */
+function whoClass(f){
+ if(f==='董事长')return '董事长';
+ if(f==='副总')return '副总';
+ if(f==='经理')return '经理';
+ if(f==='组长一'||/沈清婉|沈组长/.test(f))return '视觉组长';
+ if(f==='组长二'||/林晚宁|林组长/.test(f))return '设计组长';
+ if(f==='成员一'||/苏曼/.test(f))return '视觉组员';
+ if(f==='成员二'||/姜晚/.test(f))return '设计组员';
+ return 'other';
+}
+(function(){
+ var cv=document.getElementById('fluid'); if(!cv)return;
+ var gl=cv.getContext('webgl',{antialias:false,alpha:false});
+ if(!gl){cv.style.background='linear-gradient(160deg,#f7ecd4,#f3d9c8 45%,#cfdff0)';return;}
+ var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ var fs=[
+ 'precision highp float;',
+ 'uniform vec2 uR;uniform float uT;uniform vec2 uM;',
+ 'float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}',
+ 'float noise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);',
+ ' return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+ 'float fbm(vec2 q){float v=0.,a=.55;for(int i=0;i<5;i++){v+=a*noise(q);q=q*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
+ 'void main(){',
+ ' vec2 uv=(gl_FragCoord.xy-.5*uR)/min(uR.x,uR.y);',
+ ' float t=uT*.045;',
+ ' vec2 m=(uM-.5)*.35;',
+ ' vec2 q=vec2(fbm(uv*1.6+t),fbm(uv*1.6+vec2(5.2,1.3)-t));',
+ ' vec2 r=vec2(fbm(uv*1.6+2.4*q+vec2(1.7,9.2)+.35*t+m),fbm(uv*1.6+2.4*q+vec2(8.3,2.8)-.28*t-m));',
+ ' float f=fbm(uv*1.6+2.6*r);',
+ ' vec3 pearl=vec3(.985,.955,.885);',
+ ' vec3 champagne=vec3(.965,.835,.575);',
+ ' vec3 rose=vec3(.955,.745,.660);',
+ ' vec3 steel=vec3(.660,.790,.900);',
+ ' vec3 mint=vec3(.760,.890,.820);',
+ ' vec3 col=mix(pearl,champagne,smoothstep(.18,.82,f));',
+ ' col=mix(col,rose,smoothstep(.45,.95,length(q))* .72);',
+ ' col=mix(col,steel,smoothstep(.35,.9,r.x)*.58);',
+ ' col=mix(col,mint,smoothstep(.55,1.,r.y)*.30);',
+ ' float sheen=pow(smoothstep(.55,.95,f),3.)*.35;',
+ ' col+=sheen*vec3(1.,.97,.88);',
+ ' float vig=smoothstep(1.35,.45,length(uv));',
+ ' col=mix(col*.94,col,vig);',
+ ' gl_FragColor=vec4(col,1.);}'].join('\n');
+ function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o;}
+ var pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ var uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uM=gl.getUniformLocation(pr,'uM');
+ var mx=.5,my=.5,tx=.5,ty=.5;
+ addEventListener('pointermove',function(e){tx=e.clientX/innerWidth;ty=1-e.clientY/innerHeight;},{passive:true});
+ function resize(){
+  var dpr=Math.min(devicePixelRatio||1,1.5);
+  cv.width=Math.round(innerWidth*dpr*.75);cv.height=Math.round(innerHeight*dpr*.75);
+  gl.viewport(0,0,cv.width,cv.height);
+ }
+ addEventListener('resize',resize);resize();
+ var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var t0=performance.now();
+ function frame(now){
+  mx+=(tx-mx)*.03;my+=(ty-my)*.03;
+  gl.uniform2f(uR,cv.width,cv.height);
+  gl.uniform1f(uT,(now-t0)/1000);
+  gl.uniform2f(uM,mx,my);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!reduced&&!document.hidden)requestAnimationFrame(frame);
+  else if(!reduced)setTimeout(function(){requestAnimationFrame(frame);},400);
+ }
+ requestAnimationFrame(frame);
+})();
+
 </script></body></html>
