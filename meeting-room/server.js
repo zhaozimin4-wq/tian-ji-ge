@@ -92,6 +92,16 @@ const server=http.createServer((req,res)=>{
     const since=parseInt(u.searchParams.get('since')||'0',10);
     return json(res,200,{me:who,messages:(since?msgs.filter(m=>m.id>since):msgs.slice(-300)),last:seq});
   }
+  if(u.pathname==='/api/prune'&&req.method==='POST'){
+    const who=auth(req);if(who!=='主人')return json(res,403,{error:'owner only'});
+    const chunks=[];req.on('data',c=>chunks.push(c));req.on('end',()=>{
+      let d={};try{d=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');}catch(e){}
+      const upto=parseInt(d.upto||'0',10);
+      if(!upto||upto>=seq)return json(res,400,{error:'bad upto',seq});
+      const before=msgs.length;msgs=msgs.filter(m=>m.id>upto);scheduleSave();
+      json(res,200,{deleted:before-msgs.length,remaining:msgs.length,first:msgs.length?msgs[0].id:null,last:seq});
+    });return;
+  }
   if(u.pathname==='/api/messages'&&req.method==='POST'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     // Muse-friendly media: JSON {text, media_base64, media_name, media_mime}
