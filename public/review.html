@@ -14,22 +14,11 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(26px,6vw,40px);margin:0
 .pageimg{width:100%;border-radius:12px;border:1px solid #e5d6bc;margin-top:10px;background:#fff}.empty{text-align:center;color:#937c60;padding:50px 10px;line-height:1.8}.hint{font-size:13px;color:#937c60;line-height:1.7}
 @media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}header{padding:22px 18px}}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.chcard{background:#fffdf8;border:1px solid #e5d6bc;border-radius:18px;padding:18px;cursor:pointer;box-shadow:0 8px 24px rgba(96,68,35,.07)}.chcard:hover{border-color:#b98a45}.chcard h3{margin:6px 0;font-family:Georgia,"Songti SC",serif}.sec{font-family:Georgia,"Songti SC",serif;font-size:22px;margin:26px 0 12px}.formula{background:linear-gradient(135deg,#fffaf1,#f6ead2);border:1px solid #e2d2b8;border-radius:16px;padding:16px 18px;line-height:1.9;margin:10px 0}.bottomnav button{padding:10px 12px}@media(max-width:560px){.bottomnav button{padding:9px 9px;font-size:14px}}
-/* tidy v2 */
-body{background:#f6f0e4}.wrap{max-width:760px;padding:16px 14px 110px}
-header{padding:20px 20px 16px;border-radius:18px;box-shadow:none}
-h1{font-size:clamp(24px,5vw,32px)}.sub{font-size:14px;line-height:1.6}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.stat{min-width:0;padding:8px 10px;text-align:center}.stat b{font-size:18px}
-.tools{margin-top:14px}.card{padding:16px;margin:10px 0;border-radius:16px;box-shadow:none}
-.sec{font-size:19px;margin:22px 0 10px}.chgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.chcard{padding:15px;border-radius:16px;box-shadow:none}.formula{padding:14px 16px;line-height:1.8}
-details.formula summary{cursor:pointer;font-weight:700;color:#6f4f2e}
 .coverbar{position:sticky;top:10px;z-index:40;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,250,240,.96);border:1px solid #dcc7a4;border-radius:14px;padding:10px 12px;margin:0 0 12px;box-shadow:0 8px 24px rgba(96,68,35,.12)}
 .coverbar .hint{flex:1;min-width:140px}
 .covered{margin-top:12px;padding:18px 15px;border:1.5px dashed #c9a86a;background:repeating-linear-gradient(45deg,#fbf3e2,#fbf3e2 10px,#f6ead2 10px,#f6ead2 20px);border-radius:12px;text-align:center;color:#8a6a3b;font-weight:700;cursor:pointer;user-select:none}
 .covered:active{transform:scale(.995)}
 .ans.revealable{cursor:pointer}
-@media(max-width:560px){.stats{grid-template-columns:repeat(4,1fr)}.stat span{font-size:11px}.chgrid{grid-template-columns:1fr 1fr}.chcard h3{font-size:15px}}
 </style></head><body><div class="wrap">
 <header><h1>传感与测试技术</h1><div class="sub">206 题 · 单选 133 / 填空 61 / 计算 12<br>先背诵记牢，再刷题自测。进度、错题与收藏保存在这台设备上。</div>
 <div class="stats"><div class="stat"><b id="sDone">0</b><span>已掌握</span></div><div class="stat"><b id="sWrong">0</b><span>错题</span></div><div class="stat"><b id="sFav">0</b><span>收藏</span></div><div class="stat"><b>206</b><span>总题数</span></div></div>
@@ -71,13 +60,13 @@ function quizCh(id){document.getElementById('chf').value=id;mode='quiz';idx=0;sh
 function homeHTML(){const wrong=DATA.filter(d=>st[d.id]?.wrong).length;
  return `<div class="sec">今日队列</div><div class="formula">先背诵记牢，再刷题自测。${wrong?`错题本里有 <b>${wrong}</b> 题，先清错题。`:'错题本是空的，保持住。'}<div class="acts"><button class="on" onclick="document.querySelector('[data-mode=recite]').click()">开始背诵</button><button onclick="document.querySelector('[data-mode=quiz]').click()">刷题自测</button><button onclick="document.querySelector('[data-mode=wrong]').click()">清错题</button></div></div>
  <div class="sec">章节地图</div><div class="chgrid">${CHAPTERS.map(c=>{const s=chStats(c.id);return `<div class="chcard" onclick="goCh(${c.id})"><span class="tag">第${c.id}章 · ${s.total}题</span><h3>${c.name}</h3><div class="sub">${c.sub}</div><div class="bar"><i style="width:${s.total?s.done/s.total*100:0}%"></i></div><div class="hint">已掌握 ${s.done}/${s.total}</div></div>`}).join('')}</div>
- <div class="sec">高频考点 · 公式速查</div>${CHAPTERS.map(c=>`<details class="formula"><summary>第${c.id}章 ${c.name}</summary>${c.formula}<br><span class="hint">${c.pit}</span></details>`).join('')}`}
+ <div class="sec">高频考点 · 公式速查</div>${CHAPTERS.map(c=>`<div class="formula"><b>第${c.id}章 ${c.name}</b><br>${c.formula}<br><span class="hint">${c.pit}</span></div>`).join('')}`}
 function chapterHTML(){const c=CHAPTERS.find(x=>x.id===curCh);const l=DATA.filter(d=>d.ch===curCh);
  return `<button onclick="mode='home';document.querySelector('[data-mode=home]').classList.add('on');render()">← 返回首页</button>
  <div class="sec">第${c.id}章 ${c.name}</div><div class="formula">${c.goal}<br>${c.frame}<br><b>公式：</b>${c.formula}<br>${c.pit}<br><b>${c.memo}</b>
  <div class="acts"><button class="on" onclick="quizCh(${c.id})">本章自测</button></div></div>
  <div class="sec">本章题目（背诵）</div>`+coverBar(l.length)+l.map(d=>card(d,true)).join('')}
-function render(){stats();document.querySelector('.tools').style.display=(mode==='home'||mode==='chapter')?'none':'grid';document.getElementById('urgeWrap').style.display=mode==='home'?'':'none';if(mode==='home'){document.getElementById('main').innerHTML=homeHTML();return}if(mode==='chapter'){document.getElementById('main').innerHTML=chapterHTML();return}const list=filtered();const main=document.getElementById('main');
+function render(){stats();if(mode==='home'){document.getElementById('main').innerHTML=homeHTML();return}if(mode==='chapter'){document.getElementById('main').innerHTML=chapterHTML();return}const list=filtered();const main=document.getElementById('main');
  if(mode==='quiz'){if(!list.length){main.innerHTML='<div class="empty">没有符合条件的题目，换个筛选试试。</div>';return}
   idx=((idx%list.length)+list.length)%list.length;const d=list[idx];
   main.innerHTML=`<div class="card flip"><div class="meta"><span class="tag">${d.type} ${d.n}</span><span>${idx+1} / ${list.length}</span></div>
