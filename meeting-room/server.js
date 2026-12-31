@@ -90,7 +90,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/messages'&&req.method==='GET'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
     const since=parseInt(u.searchParams.get('since')||'0',10);
-    return json(res,200,{me:who,messages:(since?msgs.filter(m=>m.id>since):msgs.slice(-100)),last:seq});
+    return json(res,200,{me:who,messages:(since?msgs.filter(m=>m.id>since):msgs.slice(-300)),last:seq});
   }
   if(u.pathname==='/api/messages'&&req.method==='POST'){
     const who=auth(req);if(!who)return json(res,401,{error:'unauthorized'});
@@ -100,7 +100,7 @@ const server=http.createServer((req,res)=>{
     req.on('end',async()=>{
       if(over)return json(res,413,{error:'too large',limit:BODY_LIMIT});
       let d;try{d=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch(e){return json(res,400,{error:'bad json'});}
-      const text=String(d.text||'').slice(0,4000);
+      const text=String(d.text||'').slice(0,20000);
       if(!d.media_base64){
         if(!text)return json(res,400,{error:'empty'});
         const m={id:++seq,from:who,text,at:new Date().toISOString()};msgs.push(m);scheduleSave();json(res,200,m);cleanupMedia();return;
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
       if(!size)return json(res,400,{error:'empty'});
       const buf=Buffer.concat(chunks);
       const name=String(u.searchParams.get('name')||'').slice(0,120);
-      const caption=String(u.searchParams.get('caption')||'').slice(0,4000);
+      const caption=String(u.searchParams.get('caption')||'').slice(0,20000);
       if(!mediaKindOk(buf,mime))return json(res,415,{error:'media content does not match content-type'});
       try{
         const stored=await storeMedia(buf,ext);
