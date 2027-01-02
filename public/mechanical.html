@@ -1,6 +1,75 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>机械设计复习</title>
 <style>body{margin:0;background:#0b1622;color:#e8f1f8;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}header{position:sticky;top:0;background:#0e1d2e;padding:14px 16px;z-index:5;border-bottom:1px solid #1e3a52}h1{margin:0;font-size:22px}.sub{color:#8fb3cc;font-size:13px;margin-top:4px}#bar{height:6px;background:#17324a;border-radius:3px;margin-top:10px}#fill{height:100%;background:#22c3ee;border-radius:3px;width:0}main{max-width:860px;margin:auto;padding:14px 14px 90px}.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.chip{flex:none;padding:7px 13px;border-radius:99px;background:#142a3f;color:#bfe3f5;border:1px solid #24506e;cursor:pointer}.chip.on{background:#0e7ea8;color:#fff}.card{background:#102236;border:1px solid #1e3d59;border-radius:16px;padding:16px;margin:14px 0}.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:#7c3aed;color:#fff;font-size:12px;margin-right:6px}.tag.t{background:transparent;border:1px solid #22c3ee;color:#22c3ee}.stem{font-size:17px;line-height:1.65;margin:12px 0;white-space:pre-wrap}.ans{background:#123524;border:1px solid #1f6b45;border-radius:12px;padding:12px;line-height:1.65;margin-top:10px}.ans b{color:#5eeaa0}img{width:100%;border-radius:12px;background:#fff;margin-top:10px;cursor:zoom-in}.lbl{color:#8fb3cc;font-size:13px;margin-top:12px}button.act{background:#173a56;color:#d7ecf8;border:0;border-radius:99px;padding:9px 16px;margin:12px 8px 0 0;cursor:pointer}button.act.on{background:#0e7ea8}nav{position:fixed;bottom:0;left:0;right:0;background:#0e1d2e;display:flex;border-top:1px solid #1e3a52;z-index:5}nav button{flex:1;min-width:0;background:none;border:0;color:#8fb3cc;padding:14px 0 18px;font-size:16px;cursor:pointer}nav button.on{color:#22c3ee;font-weight:700}.hide{display:none}dialog{border:0;padding:0;background:transparent;max-width:96vw}dialog img{max-height:92vh;object-fit:contain}.opt{display:block;width:100%;text-align:left;background:#0a1a2b;color:#e8f1f8;border:1px solid #24506e;border-radius:12px;padding:13px 15px;margin:9px 0;font-size:16px;line-height:1.5;cursor:pointer}.opt b{color:#22c3ee;margin-right:8px}.opt.correct{background:#123524;border-color:#2ea36b}.opt.wrongpick{background:#3a1620;border-color:#e04a5a}.chhead{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 4px}.chhead h2{font-size:19px;margin:0}.chhead span{color:#8fb3cc;font-size:13px}#search{width:100%;box-sizing:border-box;background:#102236;border:1px solid #24506e;color:#e8f1f8;border-radius:12px;padding:12px 14px;font-size:16px;margin-top:6px}*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none}body{position:relative}main{width:100%;padding-bottom:110px!important;overflow-x:hidden}.card,.ans,.stem,.opt,.chhead{max-width:100%;overflow-wrap:break-word;word-break:break-word}img{max-width:100%!important;height:auto;display:block}.chips{max-width:100%;-webkit-overflow-scrolling:touch}nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;display:flex!important;z-index:9999!important;padding-bottom:env(safe-area-inset-bottom);transform:translateZ(0)}dialog{max-width:96vw;box-sizing:border-box}</style></head>
-<body><header><h1>机械设计复习</h1><div class="sub">第02–10章 · 191题 · 标准答案 · 复杂题截图</div><div id="bar"><div id="fill"></div></div><div class="sub" id="prog"></div></header>
+<body><div id="gate"><div class="gate-bg"></div><div class="gate-card">
+<div class="gate-badge">🔐 入场验证</div><h2>连线匹配 · 打开题库</h2><p>把左边的人和右边的称号连对，全部匹配成功才能进入机械设计复习。</p>
+<div class="gate-board" id="gateBoard"><svg id="gateSvg"></svg>
+<div class="gate-col" id="gateLeft"></div><div class="gate-col" id="gateRight"></div></div>
+<div class="gate-msg" id="gateMsg">先点左边一个人，再点右边对应的称号</div>
+<div class="gate-prog"><i id="gateFill"></i></div><div class="gate-count" id="gateCount">已匹配 0 / 4</div>
+</div></div>
+<style>
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 600px at 20% 0%,#164e7a 0%,transparent 60%),radial-gradient(900px 600px at 90% 100%,#5b2a86 0%,transparent 55%),linear-gradient(160deg,#081426,#0b1e33 55%,#0a1626);overflow-y:auto;transition:opacity .6s,transform .6s}
+#gate.done{opacity:0;transform:scale(1.04);pointer-events:none}
+.gate-card{width:100%;max-width:620px;background:rgba(13,32,52,.82);border:1px solid rgba(94,200,240,.35);border-radius:26px;padding:26px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);text-align:center;color:#eaf4fb;animation:gateIn .5s ease}
+@keyframes gateIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.gate-badge{display:inline-block;padding:6px 14px;border-radius:99px;background:linear-gradient(90deg,#0e7ea8,#7c3aed);font-size:13px;font-weight:700;letter-spacing:2px}
+.gate-card h2{margin:14px 0 6px;font-size:27px;letter-spacing:1px}
+.gate-card p{margin:0 0 20px;color:#9fc3da;font-size:14px;line-height:1.6}
+.gate-board{position:relative;display:flex;justify-content:space-between;gap:18%}
+#gateSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gate-col{display:flex;flex-direction:column;gap:14px;width:41%;position:relative;z-index:1}
+.gate-item{padding:16px 8px;border-radius:16px;background:linear-gradient(180deg,#16324e,#10263d);border:1.5px solid #2a5a80;color:#eaf4fb;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.gate-item:active{transform:scale(.97)}
+.gate-item.sel{border-color:#22c3ee;background:linear-gradient(180deg,#0e4a66,#0d3a52);box-shadow:0 0 0 3px rgba(34,195,238,.35),0 0 22px rgba(34,195,238,.45);transform:scale(1.04)}
+.gate-item.ok{border-color:#2ea36b;background:linear-gradient(180deg,#14532d,#0f3d24);color:#a7f3c7;cursor:default;box-shadow:0 0 18px rgba(46,163,107,.4)}
+.gate-item.bad{border-color:#e04a5a;background:#3a1620;animation:gateShake .4s}
+@keyframes gateShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gate-msg{min-height:24px;margin:18px 0 10px;color:#bfe3f5;font-size:15px}
+.gate-msg.err{color:#ff8b98}.gate-msg.win{color:#5eeaa0;font-weight:700;font-size:17px}
+.gate-prog{height:8px;background:#17324a;border-radius:99px;overflow:hidden}
+.gate-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c3ee,#2ea36b);border-radius:99px;transition:width .45s}
+.gate-count{margin-top:8px;color:#8fb3cc;font-size:13px}
+.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:confFall 1.4s ease-in forwards;z-index:2}
+@keyframes confFall{to{transform:translateY(70vh) rotate(720deg);opacity:0}}
+</style>
+<script>
+(function(){
+var pairs=[["任林","美国队长（伪）"],["路腾哲","睡困人类"],["田铠瑞","帅哥"],["王博琳","未知生物体"]];
+var rights=pairs.map(function(p){return p[1]}).sort(function(){return Math.random()-.5});
+if(rights.join()===pairs.map(function(p){return p[1]}).join())rights.reverse();
+var L=document.getElementById('gateLeft'),R=document.getElementById('gateRight'),svg=document.getElementById('gateSvg'),board=document.getElementById('gateBoard'),msg=document.getElementById('gateMsg'),sel=null,done=0,lines={};
+document.body.style.overflow='hidden';
+pairs.forEach(function(p,i){var d=document.createElement('div');d.className='gate-item';d.textContent=p[0];d.dataset.i=i;d.onclick=function(){if(d.classList.contains('ok'))return;L.querySelectorAll('.sel').forEach(function(e){e.classList.remove('sel')});d.classList.add('sel');sel=d;msg.className='gate-msg';msg.textContent='已选「'+p[0]+'」，再点右边的称号'};L.appendChild(d)});
+rights.forEach(function(t){var d=document.createElement('div');d.className='gate-item';d.textContent=t;d.onclick=function(){
+ if(d.classList.contains('ok'))return;
+ if(!sel){msg.className='gate-msg err';msg.textContent='先点左边一个人哦';return}
+ var i=+sel.dataset.i;
+ if(pairs[i][1]===t){sel.classList.remove('sel');sel.classList.add('ok');d.classList.add('ok');lines[i]=[sel,d];draw();done++;
+  document.getElementById('gateFill').style.width=(done/4*100)+'%';
+  document.getElementById('gateCount').textContent='已匹配 '+done+' / 4';
+  msg.className='gate-msg';msg.textContent='✅ 匹配成功：'+pairs[i][0]+' —— '+t;sel=null;
+  if(done===4)win();
+ }else{sel.classList.add('bad');d.classList.add('bad');msg.className='gate-msg err';msg.textContent='❌ 不对哦，再想想，重新连一次';
+  var a=sel;a.classList.remove('sel');sel=null;setTimeout(function(){a.classList.remove('bad');d.classList.remove('bad')},450)}
+};R.appendChild(d)});
+function draw(){var b=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+b.width+' '+b.height);svg.innerHTML='';
+ Object.keys(lines).forEach(function(k){var a=lines[k][0].getBoundingClientRect(),c=lines[k][1].getBoundingClientRect();
+  var x1=a.right-b.left,y1=a.top+a.height/2-b.top,x2=c.left-b.left,y2=c.top+c.height/2-b.top;
+  var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d','M'+x1+' '+y1+' C '+(x1+40)+' '+y1+', '+(x2-40)+' '+y2+', '+x2+' '+y2);
+  p.setAttribute('stroke','#2ea36b');p.setAttribute('stroke-width','3.5');p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');
+  p.style.filter='drop-shadow(0 0 6px rgba(46,163,107,.8))';svg.appendChild(p);
+  [ [x1,y1],[x2,y2] ].forEach(function(pt){var cir=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   cir.setAttribute('cx',pt[0]);cir.setAttribute('cy',pt[1]);cir.setAttribute('r','5');cir.setAttribute('fill','#5eeaa0');svg.appendChild(cir)})})}
+window.addEventListener('resize',draw);
+function win(){msg.className='gate-msg win';msg.textContent='🎉 全部匹配成功，正在打开题库…';
+ var colors=['#22c3ee','#5eeaa0','#facc15','#e879f9','#fb7185'];
+ for(var i=0;i<50;i++){var c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.top='-20px';c.style.background=colors[i%5];c.style.animationDelay=(Math.random()*.4)+'s';document.getElementById('gate').appendChild(c)}
+ setTimeout(function(){var g=document.getElementById('gate');g.classList.add('done');document.body.style.overflow='';
+  setTimeout(function(){g.remove()},650)},1100)}
+})();
+</script>
+<header><h1>机械设计复习</h1><div class="sub">第02–10章 · 191题 · 标准答案 · 复杂题截图</div><div id="bar"><div id="fill"></div></div><div class="sub" id="prog"></div></header>
 <main><input id="search" placeholder="搜索题目关键词"><div class="chips" id="chips"></div><div class="chips" id="types"></div><div id="list"></div></main>
 <nav id="nav"></nav><dialog id="dlg"><img id="dlgimg"></dialog>
 <script>
